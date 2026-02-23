@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Dyco Inc. — Parallel Opportunity Analyzer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #F3F4F6; color: #1A1A2E;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+  }
+  button { cursor: pointer; border: none; outline: none; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  .container { max-width: 960px; margin: 0 auto; padding: 48px 20px 80px; }
+  .serif { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; }
+  .mono { font-family: 'JetBrains Mono', 'SF Mono', 'Courier New', monospace; }
+
+  .expand-btn {
+    width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center;
+    border-radius: 12px; padding: 14px 20px; font-size: 13px; font-weight: 600;
+    transition: all 0.3s; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.08); color: rgba(0,0,0,0.55);
+  }
+  .expand-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.1); }
+  .expand-btn.active-orange { background: rgba(234,88,12,0.06); border-color: rgba(234,88,12,0.25); color: #C2410C; }
+  .expand-btn.active-blue { background: rgba(37,99,235,0.08); border-color: rgba(37,99,235,0.3); color: #1D4ED8; }
+  .chevron { transition: transform 0.3s; display: inline-block; }
+  .chevron.open { transform: rotate(180deg); }
+  .header-label { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .blue-dot { width: 10px; height: 10px; border-radius: 50%; background: #2563EB; box-shadow: 0 0 12px rgba(37,99,235,0.2); flex-shrink: 0; }
+  h1 { font-size: clamp(28px, 5vw, 52px); font-weight: 900; line-height: 1.1; margin: 0 0 16px 0; color: #1A1A2E; }
+  .intro { font-size: 15px; color: rgba(0,0,0,0.5); max-width: 640px; line-height: 1.7; }
+  .intro strong { color: rgba(0,0,0,0.75); }
+  .existing-panel { margin-top: 8px; padding: 20px; border-radius: 12px; background: rgba(234,88,12,0.04); border: 1px solid rgba(234,88,12,0.12); }
+  .existing-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .existing-tag { padding: 6px 14px; border-radius: 100px; background: rgba(234,88,12,0.06); border: 1px solid rgba(234,88,12,0.15); font-size: 12px; color: #C2410C; }
+  .cap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+  .cap-card { background: #FFF; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .stat-card { background: #FFF; border-radius: 12px; padding: 18px; border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 1px 2px rgba(0,0,0,0.04); text-align: center; }
+  .stat-value { font-size: 28px; font-weight: 900; }
+  .stat-label { font-size: 10px; color: rgba(0,0,0,0.55); text-transform: uppercase; letter-spacing: 1.2px; margin-top: 4px; }
+  .filter-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .filter-btn { padding: 7px 16px; border-radius: 100px; font-size: 12px; font-weight: 600; transition: all 0.2s; background: rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.1); color: rgba(0,0,0,0.55); }
+  .filter-btn.active { background: rgba(37,99,235,0.1); border-color: rgba(37,99,235,0.35); color: #1D4ED8; }
+  .sort-btn { padding: 5px 12px; border-radius: 100px; font-size: 11px; font-weight: 600; background: transparent; border: 1px solid rgba(0,0,0,0.08); color: rgba(0,0,0,0.4); transition: all 0.2s; }
+  .sort-btn.active { background: rgba(0,0,0,0.06); color: #1A1A2E; }
+  .opp-list { display: flex; flex-direction: column; gap: 12px; }
+  .opp-card {
+    background: #FFF; border: 1px solid rgba(0,0,0,0.08); border-radius: 16px;
+    padding: 22px 28px; cursor: pointer; position: relative; overflow: hidden;
+    transition: all 0.35s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .opp-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+  .opp-card.expanded { padding: 28px; }
+  .color-bar { position: absolute; top: 0; left: 0; width: 4px; height: 100%; opacity: 0.4; transition: opacity 0.3s; }
+  .opp-card.expanded .color-bar { opacity: 1; }
+  .hover-hint {
+    position: absolute; bottom: 12px; right: 40px; font-size: 11px; color: rgba(0,0,0,0.35);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .opp-card:hover .hover-hint { opacity: 1; }
+  .card-chevron { position: absolute; bottom: 12px; right: 16px; font-size: 18px; color: rgba(0,0,0,0.35); transition: transform 0.3s; }
+  .opp-card.expanded .card-chevron { transform: rotate(180deg); }
+  .opp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .opp-main { flex: 1; min-width: 200px; }
+  .opp-badges { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .badge { padding: 2px 10px; border-radius: 100px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .opp-name { font-size: 20px; font-weight: 700; color: #1A1A2E; margin: 0 0 4px 0; }
+  .opp-tagline { font-size: 13px; color: rgba(0,0,0,0.5); margin: 0; line-height: 1.5; }
+  .opp-fit { text-align: right; min-width: 80px; }
+  .fit-label { font-size: 10px; font-weight: 600; color: rgba(0,0,0,0.55); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .fit-row { display: flex; align-items: center; gap: 10px; }
+  .fit-track { flex: 1; height: 6px; border-radius: 3px; background: rgba(0,0,0,0.06); overflow: hidden; }
+  .fit-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+  .fit-pct { font-size: 14px; font-weight: 700; min-width: 36px; }
+  .opp-detail { margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(0,0,0,0.08); display: none; }
+  .opp-card.expanded .opp-detail { display: block; }
+  .opp-desc { font-size: 14px; color: rgba(0,0,0,0.6); line-height: 1.7; margin: 0 0 24px 0; }
+  .detail-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .detail-stat { background: #F9FAFB; border-radius: 12px; padding: 16px; border: 1px solid rgba(0,0,0,0.06); }
+  .detail-stat-label { font-size: 10px; color: rgba(0,0,0,0.55); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .detail-stat-value { font-size: 22px; font-weight: 700; color: #1A1A2E; }
+  .detail-stat-sub { font-size: 11px; color: rgba(0,0,0,0.55); margin-top: 2px; }
+  .cap-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .cap-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 100px; background: rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.1); font-size: 11px; color: rgba(0,0,0,0.65); white-space: nowrap; }
+  .risk-action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .risk-item { font-size: 13px; color: rgba(0,0,0,0.55); margin-bottom: 8px; padding-left: 14px; border-left: 2px solid rgba(220,38,38,0.2); line-height: 1.5; }
+  .action-item { font-size: 13px; color: rgba(0,0,0,0.55); margin-bottom: 8px; padding-left: 14px; border-left: 2px solid rgba(21,128,61,0.2); line-height: 1.5; }
+  .methodology { margin-top: 48px; padding: 24px; border-radius: 16px; background: #FFF; border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .methodology h4 { font-size: 12px; font-weight: 700; color: rgba(0,0,0,0.5); text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 12px 0; }
+  .methodology p { font-size: 13px; color: rgba(0,0,0,0.6); line-height: 1.7; margin: 0; }
+  .footer { margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(0,0,0,0.06); text-align: center; }
+  .footer p { font-size: 12px; color: rgba(0,0,0,0.45); }
+  .collapse-panel { display: none; }
+  .collapse-panel.open { display: block; }
+  .hidden { display: none; }
+
+  @media (max-width: 640px) {
+    .container { padding: 32px 16px 60px; }
+    .opp-card { padding: 18px 16px; }
+    .opp-card.expanded { padding: 22px 16px; }
+    .opp-name { font-size: 17px; }
+    .opp-fit { text-align: left; min-width: unset; width: 100%; margin-top: 8px; }
+    .opp-top { flex-direction: column; }
+    .filter-row { flex-direction: column; align-items: flex-start; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .hover-hint { display: none !important; }
+    .detail-stats { grid-template-columns: 1fr; }
+    .risk-action-grid { grid-template-columns: 1fr; }
+    .cap-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+var EXISTING_MARKETS=["Blow Molding","Beverage (incl. Craft Breweries \u2014 CBC 2024 exhibitor)","Food (dairy, condiments, sugar \u2014 founding industry since 1973)","Household Cleaning Products","Personal Care","Pharmaceuticals","Glass Containers (Bottle Throttle\u2122)","Contract Packaging (CPA Engage exhibitor)","Aluminum Can Palletizing","Consumer Products (custom applications)","Plastics Industry (NPE 2024 exhibitor)"];
+var CAPS=[{id:"robotics",n:"Robotic Integration",d:"FANUC ASI, KUKA Official Partner, A3 Certified. Design, program, fabricate head tooling & UL508A panels.",i:"\uD83E\uDD16"},{id:"conveyor",n:"Conveyor Systems",d:"Table top (Red Line), mat top, cable, belt, drag chain, roller, side-grip elevator \u2014 stainless steel & aluminum.",i:"\u2699\uFE0F"},{id:"palletizing",n:"Palletizing / Depalletizing",d:"Automatic, semi-auto, manual, robotic \u2014 bottles, boxes, bags, trays, gaylords, totes, carts, cans.",i:"\uD83D\uDCE6"},{id:"controls",n:"Controls & Automation",d:"UL508A certified panels, PLC programming, HMI interfaces, recipe-driven changeover, complete control systems.",i:"\uD83C\uDF9B\uFE0F"},{id:"fabrication",n:"In-House Fabrication",d:"Laser cutting, stainless steel welding, 80K+ sq ft across Bloomsburg & Berwick campuses.",i:"\uD83D\uDD29"},{id:"turnkey",n:"Turnkey Delivery",d:"Design \u2192 fabricate \u2192 FAT \u2192 install \u2192 startup \u2192 training. Everything under one roof.",i:"\uD83D\uDD11"},{id:"custom",n:"Custom Engineering",d:"50+ years of bespoke problem-solving. Multiple patents. Tapered container handling, high-temp conveyance, etc.",i:"\uD83D\uDCD0"},{id:"amr",n:"AMR / Mobile Robotics",d:"KUKA KMP autonomous mobile robots for flexible intra-facility material transport.",i:"\uD83D\uDE97"},{id:"gentlehandling",n:"Gentle Container Handling",d:"Vacuum heads, compression heads, side-grip, Bottle Throttle\u2122 \u2014 handling without damage or scuffing.",i:"\uD83E\uDD32"}];
+var OPPS=[
+{id:1,name:"Cannabis & CBD Container Packaging",cat:"New Industry",tag:"Legal cannabis packaging operations are scaling from manual to automated \u2014 and nobody owns this space yet.",desc:"The legal cannabis market is maturing rapidly, and packaging operations are transitioning from hand-packing to automated lines. Pre-roll tubes, gummy jars, tincture droppers, and child-resistant vials are all plastic containers \u2014 the exact category Dyco has handled for 50+ years. Most cannabis operators lack engineering expertise and need turnkey partners who can design, build, and install. The market is fragmented with no dominant automation vendor, creating a land-grab opportunity. Dyco's existing capability in pharmaceutical-grade container handling (child-resistant packaging, precise orientation) translates directly.",ms:"$4.2B",ml:"Cannabis packaging market by 2028",caps:["robotics","conveyor","palletizing","controls","turnkey","gentlehandling"],fit:91,effort:"Low",tl:"6-12 months",risks:["Federal legal uncertainty remains (Schedule III reclassification pending)","Fragmented state-by-state regulations","Customer base can be financially volatile","Reputational considerations for conservative B2B brand"],actions:["Attend MJBizCon (Las Vegas) to assess market firsthand","Identify 2-3 multi-state operators (MSOs) as pilot partners","Develop compact, modular line for child-resistant bottle handling","Leverage existing pharma container expertise for compliance messaging"],color:"#2D6A4F"},
+{id:2,name:"E-Commerce Micro-Fulfillment Centers",cat:"New Industry",tag:"Small automated warehouses close to customers need modular conveyor + robotics \u2014 Dyco's core DNA.",desc:"E-commerce growth is driving demand for micro-fulfillment centers (MFCs) \u2014 small, highly automated facilities near population centers. These operations need modular conveyor systems, robotic pick-and-place, palletizing, and AMR integration. The shift from mega-warehouses to distributed fulfillment favors Dyco's strengths: custom engineering for tight spaces, modular aluminum conveyor (Red Line), and AMR capability via KUKA KMP. The key differentiator is that MFCs need right-sized solutions, not the massive systems from Dematic or Honeywell.",ms:"$14.8B",ml:"Conveyor system market by 2030",caps:["conveyor","robotics","amr","controls","custom"],fit:82,effort:"Medium",tl:"12-18 months",risks:["Established competitors (Dematic, Honeywell, Bastian) in warehouse automation","Requires WMS/WCS software integration capability Dyco doesn't have today","Different sales cycle \u2014 facilities/logistics buyers vs. plant engineers","May need to develop sortation systems (not a current product)"],actions:["Partner with a WMS/WCS software vendor (e.g., K\u00F6rber, Manhattan Associates)","Develop standardized micro-fulfillment conveyor modules from Red Line platform","Target regional 3PL operators and DTC brands, not Amazon-scale operations","Attend MODEX or ProMat trade shows"],color:"#1B4965"},
+{id:3,name:"EV Battery Cell & Module Handling",cat:"New Industry",tag:"250+ EV battery plants planned by 2033. Every one needs precision material handling \u2014 and most integrators are booked solid.",desc:"The EV battery manufacturing boom is creating unprecedented demand for precision material handling. Battery cells, modules, and packs require careful conveying, palletizing, and robotic handling in clean manufacturing environments. Dyco's expertise in gentle container handling (vacuum heads, compression heads), FANUC/KUKA robotics, stainless steel fabrication, and custom engineering translates well. The key is to NOT target gigafactories (those go to Dematic/KUKA direct) but instead target Tier 2/3 component suppliers \u2014 electrode coating, separator manufacturing, module assembly \u2014 where Dyco's mid-market custom engineering shines.",ms:"$150B+",ml:"US EV battery manufacturing investment through 2030",caps:["robotics","conveyor","controls","fabrication","amr","gentlehandling"],fit:74,effort:"High",tl:"18-36 months",risks:["Heavy competition from established automation integrators already in automotive","Requires new domain expertise in cleanroom protocols and battery safety","Capital-intensive projects with long sales cycles","EV market subject to policy/subsidy uncertainty"],actions:["Target Tier 2/3 battery component suppliers, not gigafactories","Attend The Battery Show (Novi, MI) to build relationships","Develop expertise in ESD-safe and cleanroom-compatible conveyor systems","Hire 1-2 engineers with automotive/battery manufacturing experience"],color:"#E76F51"},
+{id:4,name:"Aftermarket IoT & Predictive Maintenance Services",cat:"Value Chain",tag:"50+ years of installed machines across hundreds of facilities \u2014 each one is a recurring revenue stream waiting to be activated.",desc:"Dyco has sold and installed equipment in facilities across North America for over five decades. That installed base represents an enormous untapped recurring revenue opportunity. By retrofitting machines with IoT sensors and offering remote monitoring dashboards, predictive maintenance alerts, and service contracts, Dyco can transform one-time equipment sales into ongoing subscription revenue. This also deepens customer relationships (making displacement harder), creates proprietary data moats, and positions Dyco for the Industry 4.0 conversations that their plant-manager buyers are increasingly having.",ms:"$36.5B",ml:"Industrial IoT market by 2030",caps:["controls","custom"],fit:70,effort:"Medium",tl:"12-18 months",risks:["Requires software development capability Dyco doesn't have today","Cybersecurity liability concerns for connected industrial equipment","Customer willingness to pay recurring fees vs. one-time purchase mindset","Need to build a support/monitoring team (24/7 implications)"],actions:["Partner with an IIoT platform (Siemens MindSphere, PTC ThingWorx, or Litmus)","Pilot with 3-5 existing loyal customers who already call for service frequently","Bundle monitoring with existing service/parts contracts at small incremental cost","Start simple \u2014 vibration sensors + remote diagnostics, not full digital twin"],color:"#3A0CA3"},
+{id:5,name:"Automotive Parts Material Handling",cat:"New Industry",tag:"Auto assembly plants need the same conveyor + robotics + custom engineering \u2014 just for parts instead of bottles.",desc:"Automotive manufacturing facilities need extensive conveyor systems, robotic work cells, and palletizing for parts, sub-assemblies, and finished components. Dyco's FANUC and KUKA credentials, in-house fabrication, and turnkey delivery model translate directly. The automotive sector is investing heavily in new lines for EVs, and Tier 1/2 suppliers are retooling rapidly. Dyco's advantage: they can custom-engineer a complete material handling cell with integrated robotics, fabricate every component in-house, and deliver turnkey \u2014 a rare combination among mid-market integrators.",ms:"$14.8B",ml:"Global conveyor system market (automotive is largest segment)",caps:["robotics","conveyor","palletizing","fabrication","controls","turnkey"],fit:76,effort:"High",tl:"12-24 months",risks:["Automotive has entrenched vendor relationships (long qualification cycles)","Different engineering standards (IATF 16949 quality management)","Requires understanding of automotive production cadence and JIT delivery","Competing against specialists like Fives, D\u00FCrr, and Daifuku"],actions:["Start with Tier 2/3 automotive suppliers who are less locked into mega-integrators","Leverage KUKA partnership \u2014 KUKA is deeply embedded in automotive manufacturing","Target EV startups and retooling suppliers who don't have legacy vendor relationships","Attend Automate (already A3 member) with automotive-focused messaging"],color:"#774936"},
+{id:6,name:"Warehouse Distribution End-of-Line Automation",cat:"New Industry",tag:"Dyco's AMR + conveyor + palletizing stack = a complete end-of-line package for distribution centers that can't afford Dematic.",desc:"Distribution centers are automating end-of-line operations (palletizing, stretch wrapping, truck loading) to address labor shortages. Most solutions from the big players (Dematic, Honeywell, Bastian) are designed for massive facilities. Mid-size regional distributors \u2014 food service, building materials, industrial supply \u2014 need right-sized automation that Dyco can custom-engineer. Dyco's combination of KUKA KMP AMRs, pallet conveyor systems (drag chain, roller, transfer carts), robotic palletizing, and turnkey delivery creates a compelling package for this underserved mid-market.",ms:"$41B",ml:"Warehouse automation market by 2027",caps:["amr","conveyor","palletizing","controls","turnkey"],fit:77,effort:"High",tl:"12-24 months",risks:["Dominated by large players with established distribution channel relationships","Requires WCS/WES software integration Dyco would need to partner for","Different buying process \u2014 facilities/operations vs. plant engineering","Projects can be very large and complex, stretching Dyco's project management"],actions:["Develop standardized end-of-line automation packages (palletize + wrap + load)","Target regional food/beverage distributors who already know Dyco's brand","Partner with a WCS/WES software provider","Attend MODEX or ProMat to build distribution industry contacts"],color:"#457B9D"},
+{id:7,name:"Horticulture & Nursery Container Automation",cat:"New Industry",tag:"Pots, trays, and flats are just containers in a different shape \u2014 and greenhouses are desperate for labor solutions.",desc:"Commercial greenhouses and nurseries handle millions of plastic pots, trays, flats, and containers annually. They face severe labor shortages and are actively seeking automation for pot handling, tray loading, palletizing, and order fulfillment. Dyco's core capabilities \u2014 gentle container handling, tray loading/palletizing, custom engineering for odd shapes, and collaborative robotics \u2014 map almost perfectly. The horticulture automation market is underserved by large integrators who focus on higher-value industries, creating whitespace for a player like Dyco who can custom-engineer solutions at reasonable price points.",ms:"$28B",ml:"US nursery & greenhouse market",caps:["robotics","conveyor","palletizing","custom","gentlehandling","turnkey"],fit:85,effort:"Medium",tl:"9-15 months",risks:["Seasonal demand patterns create revenue lumpiness","Greenhouse environments (humidity, temperature) require equipment adaptation","Price-sensitive industry accustomed to manual labor costs","Geographically dispersed \u2014 harder to service than concentrated manufacturing regions"],actions:["Attend Cultivate (Columbus, OH) \u2014 the major nursery/greenhouse trade show","Develop a pot/tray handling demo using existing tray loading systems","Target the top 25 wholesale nurseries who have the volume to justify automation","Emphasize collaborative robotics \u2014 greenhouses have workers nearby, not fenced-off cells"],color:"#606C38"},
+{id:8,name:"Industrial Chemical Container Handling (Drums, Pails, IBCs)",cat:"New Industry",tag:"5-gallon pails, 55-gallon drums, and IBCs need the same palletize/depalletize/convey workflow \u2014 just heavier.",desc:"Industrial chemical manufacturers handle large-format containers \u2014 5-gallon pails, 55-gallon drums, intermediate bulk containers (IBCs), and totes \u2014 that require palletizing, depalletizing, and conveying through production and warehousing. This is fundamentally the same workflow Dyco automates for bottles, scaled up. Dyco's heavy-duty pallet conveyor systems (drag chain, roller), robotic palletizing with FANUC/KUKA, and stainless steel fabrication for corrosion resistance all apply directly. The chemical industry has stricter safety requirements but pays premium prices and has longer equipment lifecycles.",ms:"$580B",ml:"US chemical manufacturing industry",caps:["palletizing","conveyor","robotics","fabrication","controls","turnkey"],fit:80,effort:"Medium",tl:"9-15 months",risks:["Hazardous material handling requires ATEX/explosion-proof certifications for some environments","Different container weights stress-test existing equipment designs","Chemical industry has its own entrenched equipment vendors","Regulatory compliance varies by chemical classification"],actions:["Start with non-hazardous chemicals (paints, adhesives, lubricants, agricultural chemicals)","Develop heavy-duty palletizing solutions rated for drum/pail weights","Highlight stainless steel corrosion resistance as a natural differentiator","Attend INTERPHEX or CPHI for chemical/process industry connections"],color:"#264653"},
+{id:9,name:"Consumer Electronics Assembly Automation",cat:"New Industry",tag:"Reshoring electronics manufacturing needs precision conveyor + robotics \u2014 and Dyco's gentle handling prevents the damage that kills margins.",desc:"US electronics manufacturing is growing due to reshoring trends, CHIPS Act investment, and supply chain diversification. Assembly lines for consumer electronics, medical devices, and electronic components need precision conveyor systems, robotic pick-and-place, and careful handling to prevent damage to sensitive products. Dyco's gentle handling technology (vacuum heads, side-grip, Bottle Throttle\u2122 precision), FANUC/KUKA robotics, and clean stainless steel fabrication translate to this environment. The key insight: electronics assembly values the SAME thing Dyco's dairy/pharma customers value \u2014 zero damage, high precision, fast changeover.",ms:"$87B",ml:"US electronics manufacturing (growing with reshoring)",caps:["robotics","conveyor","controls","gentlehandling","custom","fabrication"],fit:71,effort:"High",tl:"18-24 months",risks:["Electronics assembly has different precision tolerances than container handling","ESD (electrostatic discharge) protection requirements are unfamiliar territory","Competing against established electronics automation vendors","Requires significant learning curve on electronics manufacturing processes"],actions:["Start with PCB/module palletizing and packaging \u2014 closest to current capabilities","Develop ESD-safe conveyor configurations (grounding, anti-static belting)","Target contract electronics manufacturers (CEMs) doing mid-volume reshored production","Leverage FANUC's electronics industry expertise through the ASI relationship"],color:"#9B2226"},
+{id:10,name:"Parcel Sorting & Last-Mile Logistics",cat:"New Industry",tag:"Every regional carrier and 3PL sorting facility needs conveyor systems \u2014 and the giants can't serve everyone.",desc:"The explosion of e-commerce has created massive demand for parcel sorting facilities beyond what UPS/FedEx/Amazon operate. Regional carriers, 3PLs, and last-mile delivery companies need smaller-scale sortation and conveyor systems to process packages. Dyco's modular conveyor engineering (Red Line aluminum platform), AMR capability, and custom system design serve this market well. The key differentiator: Dyco can design and fabricate custom conveyor layouts for irregular facility footprints \u2014 something the big sortation vendors (Beumer, Interroll, Vanderlande) don't prioritize for smaller operations.",ms:"$7.2B",ml:"Parcel sortation market by 2028",caps:["conveyor","amr","controls","custom","fabrication","turnkey"],fit:73,effort:"High",tl:"15-24 months",risks:["Sortation technology (diverters, scanners, dimensioners) is outside current expertise","Market is increasingly competitive with purpose-built sortation vendors","Different duty cycles \u2014 parcel sorting runs 16-20 hrs/day at very high throughput","Need barcode/RFID scanning integration capabilities"],actions:["Partner with a sortation technology vendor (diverter/scanner OEM)","Develop conveyor configurations optimized for parcel (not container) dimensions","Target regional parcel carriers and 3PLs who are underserved by Vanderlande/Beumer","Attend Parcel Forum or Home Delivery World trade shows"],color:"#6B2737"}
+];
+
+var S={cat:"All",sort:"fit",exp:null,showEx:false,showCap:false};
+
+function fc(v){return v>=85?"#16A34A":v>=75?"#CA8A04":v>=70?"#EA580C":"#DC2626"}
+function ec(e){return e==="Low"?"#15803D":e==="Medium"?"#A16207":"#C2410C"}
+function eb(e){return e==="Low"?"rgba(21,128,61,0.08)":e==="Medium"?"rgba(161,98,7,0.08)":"rgba(194,65,12,0.08)"}
+function gc(id){for(var i=0;i<CAPS.length;i++)if(CAPS[i].id===id)return CAPS[i];return null}
+function h(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+
+function getList(){
+  var a=OPPS.filter(function(o){return S.cat==="All"||o.cat===S.cat});
+  a.sort(function(a,b){
+    if(S.sort==="fit")return b.fit-a.fit;
+    if(S.sort==="effort"){var o={Low:0,Medium:1,High:2};return o[a.effort]-o[b.effort]}
+    if(S.sort==="speed")return parseInt(a.tl)-parseInt(b.tl);
+    return 0;
+  });
+  return a;
+}
+
+function render(){
+  var f=getList(),avg=Math.round(f.reduce(function(s,o){return s+o.fit},0)/f.length);
+  var lo=f.filter(function(o){return o.effort==="Low"}).length;
+  var fast=f.filter(function(o){return parseInt(o.tl)<12}).length;
+  var t='';
+
+  t+='<div style="margin-bottom:48px"><div class="header-label"><div class="blue-dot"></div><span class="mono" style="font-size:11px;font-weight:700;color:rgba(0,0,0,0.55);text-transform:uppercase;letter-spacing:3px">Dyco Inc. \u2014 Parallel Opportunity Analyzer</span></div>';
+  t+='<h1 class="serif">Where Else Can<br>These Machines Go?</h1>';
+  t+='<p class="intro">50+ years of patented container handling, FANUC/KUKA robotics, and in-house fabrication across an 80K+ sq ft campus. These opportunities represent markets Dyco does <strong>not</strong> currently serve \u2014 verified against their existing industry verticals.</p></div>';
+
+  t+='<div style="margin-bottom:16px"><button class="expand-btn'+(S.showEx?' active-orange':'')+'" onclick="tEx()"><span>\uD83D\uDEAB Excluded: Dyco\'s '+EXISTING_MARKETS.length+' Verified Existing Markets</span><span class="chevron'+(S.showEx?' open':'')+'">\u25BE</span></button>';
+  t+='<div class="collapse-panel'+(S.showEx?' open':'')+'"><div class="existing-panel"><p class="mono" style="font-size:12px;color:rgba(0,0,0,0.5);margin:0 0 12px">Verified from dyco-inc.com/solutions, LinkedIn, PMMI ProSource, ZoomInfo, and trade show records.</p><div class="existing-tags">';
+  EXISTING_MARKETS.forEach(function(m){t+='<span class="existing-tag">'+h(m)+'</span>'});
+  t+='</div></div></div></div>';
+
+  t+='<div style="margin-bottom:40px"><button class="expand-btn'+(S.showCap?' active-blue':'')+'" onclick="tCap()"><span>\uD83C\uDFED Dyco\'s Transferable Capability Stack ('+CAPS.length+' assets)</span><span class="chevron'+(S.showCap?' open':'')+'">\u25BE</span></button>';
+  t+='<div class="collapse-panel'+(S.showCap?' open':'')+'"><div class="cap-grid">';
+  CAPS.forEach(function(c){t+='<div class="cap-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:20px">'+c.i+'</span><span style="font-size:14px;font-weight:700;color:#1A1A2E">'+h(c.n)+'</span></div><p style="font-size:12px;color:rgba(0,0,0,0.55);margin:0;line-height:1.5">'+h(c.d)+'</p></div>'});
+  t+='</div></div></div>';
+
+  t+='<div class="stat-grid">';
+  [{l:"Opportunities",v:f.length,a:"#2563EB"},{l:"Avg Fit Score",v:avg+"%",a:"#16A34A"},{l:"Low Effort",v:lo,a:"#CA8A04"},{l:"< 12 Mo.",v:fast,a:"#EA580C"}].forEach(function(s){
+    t+='<div class="stat-card"><div class="stat-value serif" style="color:'+s.a+'">'+s.v+'</div><div class="stat-label mono">'+s.l+'</div></div>'});
+  t+='</div>';
+
+  t+='<div class="filter-row"><div class="filter-group">';
+  ["All","New Industry","Value Chain"].forEach(function(c){t+='<button class="filter-btn'+(S.cat===c?' active':'')+'" onclick="setCat(\''+c+'\')">'+c+'</button>'});
+  t+='</div><div class="filter-group"><span class="sort-btn mono" style="border:none;background:none;cursor:default;color:rgba(0,0,0,0.5);font-size:10px;text-transform:uppercase;letter-spacing:1px">Sort:</span>';
+  [{k:"fit",l:"Best Fit"},{k:"effort",l:"Easiest"},{k:"speed",l:"Fastest"}].forEach(function(s){
+    t+='<button class="sort-btn'+(S.sort===s.k?' active':'')+'" onclick="setSort(\''+s.k+'\')">'+s.l+'</button>'});
+  t+='</div></div>';
+
+  t+='<div class="opp-list">';
+  f.forEach(function(o){
+    var open=S.exp===o.id;
+    var cardStyle=open?'style="background:linear-gradient(135deg,'+o.color+'18,'+o.color+'08);border-color:'+o.color+'88;box-shadow:0 4px 12px '+o.color+'20"':'';
+    t+='<div class="opp-card'+(open?' expanded':'')+'" onclick="tCard('+o.id+')" '+cardStyle+'>';
+    t+='<div class="color-bar" style="background:'+o.color+'"></div>';
+    t+='<div class="opp-top"><div class="opp-main"><div class="opp-badges">';
+    t+='<span class="badge mono" style="background:'+o.color+'20;color:'+o.color+';border:1px solid '+o.color+'30">'+o.cat+'</span>';
+    t+='<span class="badge mono" style="background:'+eb(o.effort)+';color:'+ec(o.effort)+'">'+o.effort+' Effort</span>';
+    t+='</div><h3 class="opp-name serif">'+h(o.name)+'</h3><p class="opp-tagline">'+h(o.tag)+'</p></div>';
+    t+='<div class="opp-fit"><div class="fit-label mono">Fit Score</div><div class="fit-row"><div class="fit-track"><div class="fit-fill" style="width:'+o.fit+'%;background:'+fc(o.fit)+'"></div></div><span class="fit-pct mono" style="color:'+fc(o.fit)+'">'+o.fit+'%</span></div></div></div>';
+
+    t+='<div class="opp-detail"><p class="opp-desc">'+h(o.desc)+'</p>';
+    t+='<div class="detail-stats">';
+    [{l:"Market Size",v:o.ms,s:o.ml},{l:"Timeline",v:o.tl,s:"To first revenue"},{l:"Investment",v:o.effort,s:"Relative effort"}].forEach(function(s){
+      t+='<div class="detail-stat"><div class="detail-stat-label mono">'+s.l+'</div><div class="detail-stat-value serif">'+h(s.v)+'</div><div class="detail-stat-sub">'+h(s.s)+'</div></div>'});
+    t+='</div>';
+    t+='<div style="margin-bottom:20px"><div class="section-label mono" style="color:rgba(0,0,0,0.5)">Transferable Dyco Capabilities</div><div class="cap-badges">';
+    o.caps.forEach(function(cid){var c=gc(cid);if(c)t+='<span class="cap-badge"><span style="font-size:12px">'+c.i+'</span> '+h(c.n)+'</span>'});
+    t+='</div></div>';
+    t+='<div class="risk-action-grid"><div><div class="section-label mono" style="color:#DC2626">\u26A0 Key Risks</div>';
+    o.risks.forEach(function(r){t+='<div class="risk-item">'+h(r)+'</div>'});
+    t+='</div><div><div class="section-label mono" style="color:#15803D">\u2192 Next Actions</div>';
+    o.actions.forEach(function(a){t+='<div class="action-item">'+h(a)+'</div>'});
+    t+='</div></div></div>';
+    t+='<span class="hover-hint mono">'+(open?'Tap to collapse':'Tap to expand')+'</span><span class="card-chevron">\u25BE</span></div>';
+  });
+  t+='</div>';
+
+  t+='<div class="methodology"><h4 class="mono">Research Methodology</h4><p>Existing markets verified against: dyco-inc.com/solutions (7 industry verticals + glass + collaborative robotics), dyco-inc.com/products (full product catalog), LinkedIn company page (trade show attendance: CPA Engage, CBC, NPE, PACK EXPO, FANUC ASI), PMMI ProSource directory listing, ZoomInfo company profile, Dairy Foods industry feature, and A3/Automate membership page. Fit scores weight capability alignment (40%), market accessibility (30%), competitive positioning (20%), and adjacency to existing customer relationships (10%).</p></div>';
+  t+='<div class="footer"><p class="mono">Dyco Inc. \u2022 50 Naus Way, Bloomsburg, PA 17815 \u2022 Est. 1973 \u2022 Parallel Opportunity Analysis</p></div>';
+
+  document.getElementById('app').innerHTML=t;
+}
+
+function setCat(c){S.cat=c;S.exp=null;render()}
+function setSort(k){S.sort=k;render()}
+function tCard(id){S.exp=S.exp===id?null:id;render();if(S.exp!==null){setTimeout(function(){var el=document.querySelector('.opp-card.expanded');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})},50)}}
+function tEx(){S.showEx=!S.showEx;render()}
+function tCap(){S.showCap=!S.showCap;render()}
+
+render();
+</script>
+</body>
+</html>
